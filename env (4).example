@@ -1,0 +1,7 @@
+# demo = fake credits, no payments | sandbox = IntaSend test keys | live = real money
+PAYMENTS_MODE=sandbox
+# Operator's edge on every round, in percent (real-money modes). Set to 10%.
+HOUSE_EDGE_PERCENT=10
+# Fill these in Firebase Secret Manager (do not commit real keys):
+# firebase functions:secrets:set INTASEND_SECRET_KEY
+# firebase functions:secrets:set INTASEND_WEBHOOK_CHALLENGE

@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validWalletBalance() {
+      return request.resource.data.balance is number
+        && request.resource.data.balance >= 0
+        && request.resource.data.balance <= 10000000;
+    }
+
+    // Exact-document lookup for phone-number login & forgot-password email resolution.
+    // Listing the whole collection is blocked to prevent scraping user emails.
+    match /phoneDirectory/{phone254} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.phone == phone254
+        && request.resource.data.email is string;
+      allow update, delete: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && validWalletBalance();
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && validWalletBalance();
+      allow delete: if false;
+
+      match /ledger/{entryId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && request.resource.data.uid == uid;
+        allow update, delete: if false;
+      }
+    }
+
+    match /publicRounds/{roundId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.result in ['CASHED_OUT', 'CRASHED']
+        && request.resource.data.multiplier is number
+        && request.resource.data.stake is number;
+      allow update, delete: if false;
+    }
+
+    match /privateGames/{gameId} {
+      allow read, write: if false;
+    }
+
+    match /withdrawals/{withdrawalId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /deposits/{depositId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

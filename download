@@ -1,0 +1,15 @@
+node_modules/
+frontend/node_modules/
+frontend/dist/
+functions/node_modules/
+functions/lib/
+.env
+.env.*
+!.env.example
+frontend/.env
+.firebase/
+.firebaserc
+.DS_Store
+
+# functions/.env holds only non-secret settings (PAYMENTS_MODE, HOUSE_EDGE_PERCENT) and IS committed. Never put keys in it.
+!functions/.env

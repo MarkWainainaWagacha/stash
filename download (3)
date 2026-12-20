@@ -1,0 +1,4 @@
+# demo = fake credits, no payments (default) | sandbox = IntaSend test keys | live = real money
+PAYMENTS_MODE=demo
+# Operator's edge on every round, in percent (real-money modes only). Must be > 0.
+HOUSE_EDGE_PERCENT=10
